@@ -4,12 +4,11 @@
  * 目标：同一份插件在 **DSH Desktop / `dsh web` / 无页面（headless）** 下自动选对
  * 默认通道，但**用户显式设置过的字段永远优先**。
  *
- * 依据（v0.3.6 的桌面版调查结论）：
- * - 桌面版的原生系统通知**只能由窗口里的页面**投递。host 半边跑在
- *   `ELECTRON_RUN_AS_NODE=1` 的子进程里，实测 `require('electron')` 返回
- *   `MODULE_NOT_FOUND` —— 拿不到 Electron 的通知 API，只剩 node-notifier
- *   （Windows 上是 SnoreToast，署名与外观都不是应用本体）。
- *   所以**桌面宿主下 `system` 通道默认关闭**，通知走渲染端（`browser` 通道）。
+ * 依据（v0.3.7 桌面版真机复测结论）：
+ * - 桌面版窗口的 `browser` 通知依赖渲染端 `Notification`；Windows 上若应用没有
+ *   正确登记 AUMID，渲染端 toast 会被系统整体丢弃，**默认可能完全收不到通知**。
+ *   host 半边的 node-notifier（Windows 上是 SnoreToast）是实际可显示的兜底，
+ *   因此**桌面宿主下 `system` 默认开启**，`browser` 仍保留为可选的应用通知。
  * - 「桌面宿主」判定 = Electron 二进制 **且** 本进程被桌面壳以 IPC 托管：
  *   经桌面版自带 CLI（`DeepSeek Harness.exe` + `ELECTRON_RUN_AS_NODE`）跑的
  *   `dsh web` 同样是 Electron 二进制，但没有 IPC 通道、也没有窗口，
@@ -50,11 +49,11 @@ export function detectHostKind(
 /**
  * 环境默认值表。
  *
- * 桌面宿主 → `system` 默认关闭（避免在桌面版里弹 SnoreToast；渲染端的原生通知才是主通道）。
+ * 桌面宿主 → `system` 默认开启（Windows 渲染端 toast 可能被丢弃，host 通道必须兜底）。
  * 其它宿主 → 空对象（保持 schema 默认值，即 system 开启，行为与 v0.3.5 一致）。
  */
 export function environmentDefaults(kind: HostKind): EnvironmentDefaults {
-  return kind === 'desktop' ? { system: { enabled: false } } : {}
+  return kind === 'desktop' ? { system: { enabled: true } } : {}
 }
 
 /**

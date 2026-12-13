@@ -6,13 +6,13 @@ A task notification plugin for DeepSeek Harness (DSH). Get system, browser, Feis
 
 ## Compatibility
 
-**v0.3.6 supports DSH `0.2.0-rc.1` and compatible later 0.2.x releases.** Keep the matching older plugin version for DSH 0.1.x. Upgrade DSH before installing this version; existing notification settings need no migration.
+**v0.3.7 supports DSH `0.3.0-rc.1` and compatible later 0.3.x releases.** Keep the matching older plugin version for DSH 0.2.x and earlier. Upgrade DSH before installing this version; existing notification settings need no migration.
 
 ## Install
 
 **DSH desktop app:** Open **Plugins** in the top-left corner, choose **Add plugin**, enter `dsh-messager`, and install it. Restart DSH after installation.
 
-**CLI (npm package):** Requires Node.js 20+, pnpm, and the DSH CLI. Install into the Web profile:
+**CLI (npm package):** Requires Node.js `^24.22.3` or `>=26.13.1`, pnpm, and the DSH CLI. Install into the Web profile:
 
 ```sh
 dsh plugin --profile web add dsh-messager
@@ -34,7 +34,7 @@ dsh web
 
 ## Use
 
-Open **Settings → Messenger** (「通知&信使」), choose the events and channels you want, enter any webhook or bot credentials, and save. Browser notifications are enabled by default. System notifications default to off in the desktop app and on elsewhere; third-party channels default to off. Browser or app notifications require the corresponding permission.
+Open **Settings → Messenger** (「通知&信使」), choose the events and channels you want, enter any webhook or bot credentials, and save. Browser and system notifications are enabled by default, including in the desktop app; third-party channels default to off. Browser or app notifications require the corresponding permission.
 
 Notifications cover interactions, root-session task completion, and task errors. Running status does not trigger a notification. In the desktop app, losing window focus can also trigger completion notices for the open session. Push messages no longer include links. Saved settings take effect immediately.
 
@@ -42,7 +42,7 @@ Notifications cover interactions, root-session task completion, and task errors.
 
 - **Settings section missing or config route returns 404:** Check the active `web` profile, restart DSH, and verify DSH/plugin version compatibility.
 - **No browser notification:** Check site permission. By default, notifications appear only when the page is hidden or unfocused.
-- **No desktop notification:** Check app notification permission. If the system drops the app's notifications, enable the **System notifications** channel in settings as a fallback.
+- **Duplicate or missing desktop notifications:** The desktop app enables both **App notifications** and **System notifications** by default. Turn off **System notifications** if notices are duplicated, or keep it as a fallback if the system drops the app's notifications.
 - **Settings unavailable with `--patch`:** That development mode loads only the host side. Install with `dsh plugin add` to use the settings page.
 
 [中文](README.md) · [MIT License](LICENSE)

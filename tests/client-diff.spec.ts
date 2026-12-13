@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session/client'
+import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { diffPendingInteractions, diffSessionSummaries, errorNotice, triggerAllows } from '../src/client/diff.ts'
 
@@ -38,6 +38,7 @@ function status(
     running: false,
     pendingInteraction: pendingKind === undefined ? undefined : { key, kind: pendingKind, sessionId: branded },
     completionUnread: false,
+    completionFailed: false,
   }]
 }
 

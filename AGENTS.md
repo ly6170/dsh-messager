@@ -17,12 +17,13 @@
 ## 技术栈与构建
 
 - 语言：TypeScript（`strict` 全开，`noUncheckedIndexedAccess` 开启，ESM，
-  `NodeNext` 模块解析）；client 端含 TSX（React 18）。
+  `NodeNext` 模块解析）；client 端含 TSX（React 19）。
 - 包管理：pnpm（`packageManager: pnpm@11.7.0`）。
-- 平台版本线：插件版本 **`0.3.6`**，支持 DSH **`0.2.0-rc.1`** 及兼容的 0.2.x 版本；所有
-  `@deepseek-ai/dsh-*` peerDependencies 统一使用 `^0.2.0-rc.1` 范围。DSH 升级 minor 时需同步更新范围。
+- 平台版本线：插件版本 **`0.3.7`**，支持 DSH **`0.3.0-rc.1`** 及兼容的 0.3.x 版本；所有
+  `@deepseek-ai/dsh-*` peerDependencies 统一使用 `^0.3.0-rc.1` 范围。DSH 升级 minor 时需同步更新范围。
   client 端会话列表使用 `dsh-api-session-controller`，交互状态使用
-  `dsh-client-ui-session`，槽位服务使用 `dsh-client-ui-renderer`；不要重新引入已移除的
+  `dsh-client-ui-session-status`（inject 需含 `uiSession.sessionStatus`），槽位服务使用
+  `dsh-client-ui-renderer`；不要重新引入已移除的
   `dsh-client-runtime`。
 - 测试：vitest（`environment: 'node'`，测试位于 `tests/**/*.spec.ts`）。
   ⚠️ `vitest.config.ts` 用 `resolve.alias` 把 `node-notifier` 全局换成 no-op 桩
@@ -60,7 +61,7 @@ pnpm build       # 完整构建（host tsc + client 声明 + client bundle）
 | 调度层 | `src/notify.ts` | 过滤（triggers）、冷却、完成防抖、通道限流；`NotifyChannel` 接口；`NotificationDispatcher` |
 | 模板层 | `src/templates.ts` | verbosity 渲染出 `NotificationPayload`（纯函数） |
 | 配置层 | `src/settings.ts` | 解析 profile 条目 id（= settings 命名空间），供配置路由使用 |
-| 配置路由 | `src/config-route.ts` | webServer 路由 `GET/POST /dsh-messager/config`，宿主鉴权（无 connection 时退回来源校验）+ 脱敏视图 + 逐字段 ops |
+| 配置路由 | `src/config-route.ts` | webServer 路由 `GET/POST /dsh-messager/config`：`auth: 'required'` 由宿主 `webserver/authorize` + `dsh-host-authentication-token` 统一鉴权 + 脱敏视图 + 逐字段 ops |
 | 共享类型 | `src/config-shared.ts` | host/client 跨端共用、不得引入 Node/浏览器专属模块 |
 | 通道 | `src/channels/system.ts` | 系统通知（node-notifier，平台分流 + 图标存在性校验 + 去图标重试） |
 | 通道 | `src/channels/feishu.ts` | 飞书 webhook（interactive 卡片 + HMAC-SHA256 签名，sign 在请求体内） |
@@ -151,7 +152,8 @@ base 的写法：dev 调试在 `cordis.yml`，正式安装走 profile 的 `cordi
   `never` 报错，需同步在 package.json 与 pnpm-workspace.yaml 补全。
 - **client 服务已拆分**：`ctx.sessions` 的类型合并来自
   `dsh-api-session-controller/client`，`ctx.uiSession.sessionStatus` 来自
-  `dsh-client-ui-session/client`，`ctx.slots` 来自 `dsh-client-ui-renderer/client`；
+  `dsh-client-ui-session-status/client`（inject 需含 `'uiSession.sessionStatus'`），
+  `ctx.slots` 来自 `dsh-client-ui-renderer/client`；
   `dsh-client-ui-slots` 只提供槽位核心类型，不应放入 `dsh.client.inject`。
 - **verbatimModuleSyntax** 已开启：type-only import 要写 `import type`；否则类型检查报错。
 - **`noUncheckedIndexedAccess`** 已开启：索引访问可能得到 `undefined`，需显式处理。

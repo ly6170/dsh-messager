@@ -90,16 +90,8 @@ describe('host apply 的配置接线', () => {
     return { res, status: () => status, body: () => payload }
   }
 
-  /**
-   * 装配 settings + webServer（可选 connection）并返回捕获到的配置路由。
-   *
-   * ⚠️ 这里**不注入假 guard**：走的就是 `src/index.ts` 里那条真实接线
-   * （`ctx.get('connection')?.requestRejection` → fallback `sameOrigin`），
-   * 因此能覆盖「桌面版保存不再 403」这条修复的回归。
-   */
-  async function mountRoutes(
-    connection?: { requestRejection: (request: IncomingMessage) => 401 | 403 | undefined },
-  ): Promise<WebRoute> {
+  /** 装配 settings + webServer 并返回捕获到的配置路由。 */
+  async function mountRoutes(): Promise<WebRoute> {
     const runtime = Config({ system: { enabled: false }, browser: { enabled: false } })
     const ctx = new Context()
     const routes: WebRoute[] = []
@@ -119,8 +111,6 @@ describe('host apply 的配置接线', () => {
         return () => undefined
       },
     } as never)
-    if (connection !== undefined) ctx.provide('connection' as never, connection as never)
-
     apply(ctx, runtime)
     await vi.waitFor(() => expect(routes.some(route => route.path === '/dsh-messager/config')).toBe(true))
     return routes.find(route => route.path === '/dsh-messager/config')!
@@ -133,31 +123,12 @@ describe('host apply 的配置接线', () => {
     expect(route.path).toBe('/dsh-messager/config')
   })
 
-  it('连接服务可用：路由走 requestRejection（放行 → 200，拒绝 → 401）', async () => {
-    const requestRejection = vi.fn((_request: IncomingMessage): 401 | 403 | undefined => undefined)
-    const route = await mountRoutes({ requestRejection })
-
+  it('配置路由声明 auth: required（0.3.0-rc.1 WebServer 统一鉴权）', async () => {
+    const route = await mountRoutes()
+    expect(route.auth).toBe('required')
     const allowed = fakeResponse()
     await route.handler(fakeRequest('GET'), allowed.res)
-    expect(requestRejection).toHaveBeenCalledTimes(1)
     expect(allowed.status()).toBe(200)
-
-    requestRejection.mockReturnValue(401)
-    const denied = fakeResponse()
-    await route.handler(fakeRequest('GET'), denied.res)
-    expect(denied.status()).toBe(401)
-    expect(JSON.parse(denied.body())).toEqual({ ok: false, error: 'unauthenticated' })
-  })
-
-  it('连接服务缺席：退回来源校验（跨源 POST → 403，同源 → 放行）', async () => {
-    const route = await mountRoutes()
-    const crossOrigin = fakeResponse()
-    await route.handler(fakeRequest('POST', { origin: 'https://evil.example' }, '{}'), crossOrigin.res)
-    expect(crossOrigin.status()).toBe(403)
-
-    const sameOrigin = fakeResponse()
-    await route.handler(fakeRequest('GET', { origin: 'http://127.0.0.1:3080' }), sameOrigin.res)
-    expect(sameOrigin.status()).toBe(200)
   })
 
   it('volatile 引用被就地更新后立即生效：关闭通道后不再投递', async () => {

@@ -19,7 +19,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session/client'
+// SessionStatusSnapshot 所在模块同时声明 `ctx.uiSession.sessionStatus`（0.2.2-rc.2 起拆分）
+import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 // 类型合并：ctx.locale（dsh-client-locale）与 settings.section 槽位声明（ui-settings）
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -40,8 +41,8 @@ export const name = 'dsh-messager'
 /** locale 字典命名空间（与 section 的 locale 声明一致）。 */
 export const LOCALE_NS = 'dsh-messager'
 
-/** 依赖的客户端服务：会话列表、远程事件（document-updated）、槽位、locale。 */
-export const inject = ['sessions', 'uiSession', 'remote', 'slots', 'locale']
+/** 依赖的客户端服务：会话列表、会话状态、远程事件（document-updated）、槽位、locale。 */
+export const inject = ['sessions', 'uiSession', 'uiSession.sessionStatus', 'remote', 'slots', 'locale']
 
 /** localStorage 跨标签页去重键前缀。 */
 const STORAGE_PREFIX = 'dsh-messager:notified:'

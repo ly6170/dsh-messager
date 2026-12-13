@@ -14,7 +14,6 @@ import type {} from '@deepseek-ai/dsh-agent'
 import type { Session } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-title'
 import type {} from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-client-connection'
 import { resolveConfig, type Config as ConfigShape, type RuntimeConfig } from './config.js'
 import { interactionSignalOf, errorMessageOf, turnEndReasonOf } from './signals.js'
 import { NotificationDispatcher, type NotifyChannel } from './notify.js'
@@ -25,7 +24,7 @@ import { createDiscordChannel } from './channels/discord.js'
 import { createDingtalkChannel } from './channels/dingtalk.js'
 import { createTelegramChannel } from './channels/telegram.js'
 import { resolveNamespace } from './settings.js'
-import { mountConfigRoutes, sameOrigin, type RouteGuard, type SettingsServiceLike } from './config-route.js'
+import { mountConfigRoutes, type SettingsServiceLike } from './config-route.js'
 import { applyEnvironmentDefaults, detectHostKind, environmentDefaults } from './environment.js'
 
 export const name = 'dsh-messager'
@@ -228,19 +227,6 @@ export function apply(ctx: Context, config: RuntimeConfig) {
       const settingsService = webCtx.get('settings')
       if (settingsService === undefined) return
       /**
-       * 访问守卫：宿主连接服务是官方为「另一条 Web 路由」提供的鉴权正门
-       * （`ctx.connection.requestRejection`，与宿主 `/api` 同一套 cookie 判定）。
-       * 它不看 Origin/Referer —— 桌面壳转发请求时会删掉 Origin、只留
-       * `referer: dsh-app://app/`，用来源头判定必然误伤（v0.3.5 起桌面版保存必 403）。
-       * 每次请求求值：connection 服务可能晚于本插件可用。
-       * 服务缺席（无 client-connection 的部署）时退回来源校验，只防浏览器跨站。
-       */
-      const guard: RouteGuard = (request) => {
-        const connection = webCtx.get('connection')
-        if (connection !== undefined) return connection.requestRejection(request)
-        return sameOrigin(request) ? undefined : 403
-      }
-      /**
        * 视图里的「有效值」必须与 host 端实际使用的值一致 —— 否则设置页会显示
        * 「系统通知：开」而 host 实际按环境默认值关闭，用户改不动也看不懂。
        */
@@ -250,7 +236,6 @@ export function apply(ctx: Context, config: RuntimeConfig) {
         webCtx.webServer,
         settingsService as unknown as SettingsServiceLike,
         resolveNamespace(webCtx),
-        guard,
         effectiveValue,
       )
       webCtx.effect(() => disposeRoutes, 'dsh-messager: config routes')

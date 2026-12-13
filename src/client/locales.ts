@@ -16,7 +16,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 export const zh = {
   nav: '通知&信使',
   'section.description': '会话交互 / 任务完成 / 出错时的通知推送：系统通知、浏览器通知、飞书/企业微信/Discord/钉钉/Telegram。',
-  'section.description.desktop': '会话交互 / 任务完成 / 出错时的通知推送：应用通知（由本应用投递，点通知可把窗口提到前台）、飞书/企业微信/Discord/钉钉/Telegram。',
+  'section.description.desktop': '会话交互 / 任务完成 / 出错时的通知推送：系统通知（host 通道兜底）、应用通知（由本应用投递，可能受 Windows 通知登记影响）、飞书/企业微信/Discord/钉钉/Telegram。',
 
   'group.triggers': '触发时机',
   'group.system': '系统通知',
@@ -71,7 +71,7 @@ export const zh = {
   'hint.system.icon': 'node-notifier 需要文件绝对路径',
   'hint.secret': '留空不修改；重置可清除已存密钥',
   'hint.message.titlePrefix': '如 [DSH]',
-  'hint.desktopFallback': '桌面版的通知由应用本体投递。若一直收不到（例如 Windows 未登记本应用），可打开上面的「系统通知」用 host 通道兜底 —— 代价是通知的署名不是本应用。',
+  'hint.desktopFallback': '桌面版默认使用系统通知（host 通道）；「应用通知」由渲染端投递，若 Windows 未登记本应用可能不显示，可在上面按需开启。',
 
   'action.save': '保存',
   'action.saving': '保存中…',
@@ -89,7 +89,7 @@ export const zh = {
 export const en = {
   nav: 'Messenger',
   'section.description': 'Notifications for interaction, task completion and errors: system toast, browser notification, Feishu/WeCom/Discord/DingTalk/Telegram.',
-  'section.description.desktop': 'Notifications for interaction, task completion and errors: app notifications (delivered by this app; clicking one brings the window forward), Feishu/WeCom/Discord/DingTalk/Telegram.',
+  'section.description.desktop': 'Notifications for interaction, task completion and errors: system toast (host fallback), app notifications (delivered by this app; may be affected by Windows notification registration), Feishu/WeCom/Discord/DingTalk/Telegram.',
 
   'group.triggers': 'Triggers',
   'group.system': 'System',
@@ -144,7 +144,7 @@ export const en = {
   'hint.system.icon': 'node-notifier requires an absolute file path',
   'hint.secret': 'Leave blank to keep the stored secret; Reset clears it',
   'hint.message.titlePrefix': 'e.g. [DSH]',
-  'hint.desktopFallback': 'On the desktop app, notifications are delivered by the app itself. If none ever appear (for example Windows has not registered the app), turn on "System" above as a fallback — those are delivered by the host, so they are not attributed to the app.',
+  'hint.desktopFallback': 'The desktop app defaults to system toast (host channel); "App notification" is delivered by the renderer and may not appear if Windows has not registered the app — enable it above when needed.',
 
   'action.save': 'Save',
   'action.saving': 'Saving…',

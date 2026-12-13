@@ -30,8 +30,8 @@ describe('detectHostKind（v0.3.6 智能默认的环境判定）', () => {
 })
 
 describe('environmentDefaults', () => {
-  it('桌面宿主 → system 默认关闭（原生通知交给渲染端）', () => {
-    expect(environmentDefaults('desktop')).toEqual({ system: { enabled: false } })
+  it('桌面宿主 → system 默认开启（渲染端 toast 可能被系统丢弃，host 通道兜底）', () => {
+    expect(environmentDefaults('desktop')).toEqual({ system: { enabled: true } })
   })
 
   it('普通宿主 → 不覆盖任何字段（与 v0.3.5 行为一致）', () => {
@@ -59,7 +59,7 @@ describe('applyEnvironmentDefaults', () => {
 
   it('用户没设置过 → 环境默认值生效，同组其它字段不受影响', () => {
     expect(applyEnvironmentDefaults(resolved, {}, environmentDefaults('desktop'))).toEqual({
-      system: { enabled: false, verbosity: 'normal' },
+      system: { enabled: true, verbosity: 'normal' },
       browser: { enabled: true },
     })
   })
@@ -85,9 +85,9 @@ describe('applyEnvironmentDefaults', () => {
   })
 
   it('不修改入参（返回深拷贝）', () => {
-    const input = { system: { enabled: true } }
+    const input = { system: { enabled: false } }
     const output = applyEnvironmentDefaults(input, {}, environmentDefaults('desktop'))
-    expect(input.system.enabled).toBe(true)
-    expect(output.system.enabled).toBe(false)
+    expect(input.system.enabled).toBe(false)
+    expect(output.system.enabled).toBe(true)
   })
 })
