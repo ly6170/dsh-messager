@@ -19,8 +19,8 @@
 - 语言：TypeScript（`strict` 全开，`noUncheckedIndexedAccess` 开启，ESM，
   `NodeNext` 模块解析）；client 端含 TSX（React 19）。
 - 包管理：pnpm（`packageManager: pnpm@11.7.0`）。
-- 平台版本线：插件版本 **`0.3.7`**，支持 DSH **`0.3.0-rc.1`** 及兼容的 0.3.x 版本；所有
-  `@deepseek-ai/dsh-*` peerDependencies 统一使用 `^0.3.0-rc.1` 范围。DSH 升级 minor 时需同步更新范围。
+- 平台版本线：插件版本 **`0.3.8`**，同时支持 DSH **`0.4.0-alpha.1`** 与 **`0.3.0` 系列（含 rc.1 ~ rc.5）**；所有
+  `@deepseek-ai/dsh-*` peerDependencies 统一使用 `^0.3.0-rc.1 || ^0.4.0-alpha.1` 双段范围。DSH 升级 minor 时需同步更新范围。
   client 端会话列表使用 `dsh-api-session-controller`，交互状态使用
   `dsh-client-ui-session-status`（inject 需含 `uiSession.sessionStatus`），槽位服务使用
   `dsh-client-ui-renderer`；不要重新引入已移除的
@@ -135,6 +135,12 @@ base 的写法：dev 调试在 `cordis.yml`，正式安装走 profile 的 `cordi
   `ctx.uiSession.sessionStatus` 中的 `pendingInteraction`，仅在 `approval | question | plan-review` 从无到有时通知，
   首次快照只建立基线，未知 kind 忽略。
 - **绿点 = 任务完成**：`agent/status` `running→idle` 且仅根会话 + `turn/end` 原因。
+- **可选 Goal 完成门控**：`triggers.goalCompletionOnly` 默认 `false`。开启后 host 使用
+  `session/event` 的 `goal/change`（operation 和 phase 均为 complete）识别完成；
+  client 使用 `summary.projectionValues.goal.goal` 状态变化。历史事件/首次快照仅建立
+  基线，缺失 projection 不视为无 Goal；子代理按 origin 排除。运行中 clear 不能变成
+  单轮完成提醒；后续无 Goal 的运行恢复原规则。Goal ID 参与去重，Goal 完成直接投递，
+  不进入按会话合并的普通完成防抖。错误通知开关保持独立。
 - **蓝点 = 运行中**（不通知）。
 - **任务出错**：`agent/error`，host 端覆盖。
 
@@ -152,7 +158,8 @@ base 的写法：dev 调试在 `cordis.yml`，正式安装走 profile 的 `cordi
   `never` 报错，需同步在 package.json 与 pnpm-workspace.yaml 补全。
 - **client 服务已拆分**：`ctx.sessions` 的类型合并来自
   `dsh-api-session-controller/client`，`ctx.uiSession.sessionStatus` 来自
-  `dsh-client-ui-session-status/client`（inject 需含 `'uiSession.sessionStatus'`），
+  `dsh-client-ui-session-status/client`（inject 需含 `'uiSession.sessionStatus'`；0.4.0-alpha.1 起
+  Cordis 关联服务键名改 `:`，但 0.4 仍把旧 `.` 键规范化兼容，0.3.0 rc 只认旧键 —— 勿改），
   `ctx.slots` 来自 `dsh-client-ui-renderer/client`；
   `dsh-client-ui-slots` 只提供槽位核心类型，不应放入 `dsh.client.inject`。
 - **verbatimModuleSyntax** 已开启：type-only import 要写 `import type`；否则类型检查报错。
